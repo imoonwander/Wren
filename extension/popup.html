@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wren</title>
+  <style>
+    :root {
+      --outer-backdrop: #ffffff;
+      --shell-border: rgba(180, 73, 24, 0.16);
+      --canvas: #faf7f3;
+      --card: #ffffff;
+      --subtle: #f2ece4;
+      --text: #1f1a17;
+      --muted: #7c6f65;
+      --border: rgba(62, 36, 20, 0.085);
+      --brand: #c85a23;
+      --brand-deep: #a84516;
+      --pos-bg: #fdece0;
+      --pos-text: #a84516;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --card-shadow: 0 1px 2px rgba(62, 36, 20, 0.045), 0 0 0 1px var(--border);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --outer-backdrop: #0b0908;
+        --shell-border: rgba(255, 224, 196, 0.14);
+        --canvas: #14110f;
+        --card: #1e1916;
+        --subtle: #2a231f;
+        --text: #f7f3ef;
+        --muted: #a3968c;
+        --border: rgba(255, 238, 220, 0.09);
+        --brand: #ee844b;
+        --brand-deep: #d9652b;
+        --pos-bg: rgba(232, 125, 68, 0.2);
+        --pos-text: #fac196;
+        --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--border);
+      }
+    }
+    * { box-sizing: border-box; }
+    html {
+      background: var(--outer-backdrop);
+    }
+    body {
+      margin: 0;
+      padding: 6px;
+      width: 370px;
+      background: transparent;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+      font-size: 12.8px;
+      line-height: 1.45;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      background: var(--canvas);
+      border-radius: 24px;
+      border: 1.5px solid var(--shell-border);
+      box-shadow: 0 8px 22px -6px rgba(62, 36, 20, 0.14);
+      padding: 14px 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1px 2px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 3px 7px rgba(140, 62, 20, 0.22));
+    }
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+    }
+    .ver-pill {
+      font-size: 10.2px;
+      font-weight: 650;
+      color: var(--pos-text);
+      background: var(--pos-bg);
+      padding: 1px 6.5px;
+      border-radius: 999px;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .host-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card);
+      box-shadow: var(--card-shadow);
+      padding: 4px 8px 4px 10px;
+      border-radius: 999px;
+      font-size: 11.3px;
+      color: var(--muted);
+      max-width: 176px;
+      min-height: 28px;
+    }
+    .host-pill.readonly {
+      padding: 4px 10px;
+      background: var(--subtle);
+      box-shadow: none;
+    }
+    .host-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 550;
+    }
+    .icon-btn {
+      appearance: none;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--card);
+      box-shadow: var(--card-shadow);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.14s, transform 0.1s;
+    }
+    .icon-btn:hover { color: var(--text); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* iOS Pill Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .ios-switch input { opacity: 0; width: 0; height: 0; margin: 0; }
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #dcd3ca;
+      border-radius: 999px;
+      transition: background 0.18s ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ios-slider { background: #423832; }
+    }
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s cubic-bezier(0.2, 0.85, 0.32, 1.2);
+    }
+    .ios-switch input:checked + .ios-slider {
+      background: linear-gradient(135deg, #d9652b, #b44918);
+    }
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(14px);
+    }
+
+    /* Quick Search */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      box-shadow: var(--card-shadow);
+      border-radius: 999px;
+      padding: 4px 5px 4px 13px;
+      gap: 7px;
+    }
+    .search-box svg { color: var(--muted); flex-shrink: 0; }
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.6px;
+      flex: 1;
+      padding: 4.5px 0;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .enter-btn {
+      appearance: none;
+      border: none;
+      background: var(--subtle);
+      color: var(--text);
+      font-weight: 650;
+      font-size: 11.4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.13s, color 0.13s;
+    }
+    .enter-btn:hover { background: var(--pos-bg); color: var(--pos-text); }
+
+    .quick-result {
+      display: none;
+      background: var(--card);
+      box-shadow: var(--card-shadow);
+      border-radius: 20px;
+      padding: 11px 14px;
+      user-select: text;
+    }
+    .pos-tag {
+      display: inline-block;
+      background: var(--pos-bg);
+      color: var(--pos-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    /* Surface Card */
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: var(--card-shadow);
+      padding: 12px 13px;
+    }
+
+    /* Hero Bilingual CTA */
+    .hero-btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      padding: 10.5px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d9652b 0%, #b44918 100%);
+      box-shadow: 0 5px 14px -4px rgba(168, 69, 22, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-weight: 650;
+      font-size: 13.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .hero-btn:hover:not(:disabled) { filter: brightness(1.05); }
+    .hero-btn:active:not(:disabled) { transform: scale(0.988); }
+    .hero-btn.active {
+      background: linear-gradient(135deg, #3b2114 0%, #592e18 100%);
+      box-shadow: 0 0 0 1.5px #eb8d58;
+      color: #fdeee0;
+    }
+    .hero-btn:disabled {
+      background: var(--subtle);
+      color: var(--muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .hero-btn:disabled .keycap {
+      background: rgba(113, 113, 122, 0.14);
+      color: var(--muted);
+    }
+    .hero-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .keycap {
+      font-size: 10.8px;
+      font-weight: 650;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      letter-spacing: 0.03em;
+    }
+
+    /* Aligned Grid Control Rows */
+    .grid-row {
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      margin-top: 9px;
+    }
+    .flex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 9px;
+    }
+    .ctrl-label {
+      font-size: 11.8px;
+      font-weight: 560;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      width: 100%;
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .seg button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.4px;
+      font-weight: 620;
+      padding: 4.5px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3.5px;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, box-shadow 0.14s;
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button.active {
+      background: var(--card);
+      color: var(--pos-text);
+      box-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.08);
+    }
+
+    .style-link-btn {
+      appearance: none;
+      border: none;
+      background: var(--subtle);
+      color: var(--pos-text);
+      font-size: 11px;
+      font-weight: 650;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      margin-left: 6px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .style-link-btn:hover { background: var(--pos-bg); }
+
+    /* Bento 2-col Footer */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .bento-card {
+      appearance: none;
+      border: none;
+      text-align: left;
+      background: var(--card);
+      box-shadow: var(--card-shadow);
+      border-radius: 22px;
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text);
+      transition: transform 0.12s, box-shadow 0.14s;
+    }
+    .bento-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px rgba(200, 90, 35, 0.22), 0 0 0 1px rgba(200, 90, 35, 0.3);
+    }
+    .bento-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.4px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .bento-val {
+      font-size: 16.5px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+      margin-top: 1px;
+    }
+    .bento-sub {
+      font-size: 11.1px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+    .status-dot.ok { background: var(--ok); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="Wren" />
+        <span class="brand-title">Wren</span>
+        <span class="ver-pill">0.0.12</span>
+      </div>
+      <div class="top-right">
+        <div id="hostPill" class="host-pill" title="在当前网站启用或暂停 Wren">
+          <span id="hostLabel" class="host-name">当前页面</span>
+          <label id="siteSwitchWrap" class="ios-switch">
+            <input type="checkbox" id="siteEnableToggle" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+        <button id="openPrefsBtn" class="icon-btn" title="打开 Wren 设置中心">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Quick Word / Sentence Lookup Bar -->
+    <div class="search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="quickInput" placeholder="输入单词或句子即时查词翻译…" />
+      <button id="quickBtn" class="enter-btn" type="button">查询</button>
+    </div>
+    <div id="quickResult" class="quick-result"></div>
+
+    <!-- Hero Full-Page Bilingual Card -->
+    <section class="card">
+      <button id="bilingualBtn" class="hero-btn" type="button">
+        <span class="hero-left">
+          <svg width="15.5" height="15.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 8 6 6"></path>
+            <path d="m4 14 6-6 2-3"></path>
+            <path d="M2 5h12"></path>
+            <path d="M7 2h1"></path>
+            <path d="m22 22-5-10-5 10"></path>
+            <path d="M14 18h6"></path>
+          </svg>
+          <span id="bilingualBtnText">开启本页双语对照</span>
+        </span>
+        <span id="bilingualKeycap" class="keycap">⌥T</span>
+      </button>
+
+      <div class="grid-row" style="margin-top:11px;">
+        <span class="ctrl-label">全文引擎</span>
+        <div class="seg" id="pageEngineSeg">
+          <button type="button" data-engine="google_fast">
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>极速</span>
+          </button>
+          <button type="button" data-engine="deepseek">DeepSeek</button>
+          <button type="button" data-engine="openai">OpenAI</button>
+        </div>
+      </div>
+
+      <div class="grid-row">
+        <span class="ctrl-label">对照模式</span>
+        <div class="seg" id="displayModeSeg">
+          <button type="button" data-display="dual">双语对照</button>
+          <button type="button" data-display="target_only">仅看译文</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lookup & Highlight Compact Controls -->
+    <section class="card" style="padding:10px 12px;">
+      <div class="grid-row" style="margin-top:0;">
+        <span class="ctrl-label">划词触发</span>
+        <div class="seg" id="triggerModeSeg">
+          <button type="button" data-trigger="icon">浮标</button>
+          <button type="button" data-trigger="instant">即弹</button>
+          <button type="button" data-trigger="alt_only" id="altOnlySegBtn">仅 ⌥触发</button>
+        </div>
+      </div>
+
+      <div class="flex-row">
+        <span class="ctrl-label">
+          选后查词
+          <button id="openShortcutsBtn" class="style-link-btn" type="button">
+            <span id="selShortcutMiniLabel">单按 ⌥</span> ↗
+          </button>
+        </span>
+        <span style="font-size:11.2px;color:var(--muted);" id="holdModMiniHint">按住 ⌥ 点词/划词</span>
+      </div>
+
+      <div class="flex-row">
+        <span class="ctrl-label">
+          生词高亮
+          <button id="openHlStyleBtn" class="style-link-btn" type="button">
+            <span id="hlStyleMiniLabel">高亮</span> ↗
+          </button>
+        </span>
+        <label class="ios-switch">
+          <input type="checkbox" id="autoHighlightToggle" checked />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Bento Footer Cards -->
+    <div class="bento-grid">
+      <button id="openVocabBtn" class="bento-card" type="button">
+        <div class="bento-head">
+          <span>生词本与闪卡</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </div>
+        <div class="bento-val"><span id="vocabCount">0</span> 词</div>
+        <div id="highlightStat" class="bento-sub">本页命中 0 词</div>
+      </button>
+
+      <button id="openApiBtn" class="bento-card" type="button">
+        <div class="bento-head">
+          <span>卡片 AI 引擎</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4"></path>
+            <path d="M12 18v4"></path>
+            <path d="m4.93 4.93 2.83 2.83"></path>
+            <path d="m16.24 16.24 2.83 2.83"></path>
+            <path d="M2 12h4"></path>
+            <path d="M18 12h4"></path>
+          </svg>
+        </div>
+        <div id="activeAiLabel" class="bento-val">DeepSeek</div>
+        <div class="bento-sub">
+          <span id="keyDot" class="status-dot"></span>
+          <span id="keyStatusText">检查本地密钥</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

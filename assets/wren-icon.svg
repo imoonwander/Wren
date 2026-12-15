@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0.1" y1="0.02" x2="0.9" y2="0.98">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="50%" stop-color="#5B21B6"/>
+      <stop offset="100%" stop-color="#2E1065"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="0.24" cy="0.14" r="0.72">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0.15" y1="0.12" x2="0.85" y2="0.88">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDE9FE"/>
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="0.05" y1="0.15" x2="0.95" y2="0.85">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="tailGrad" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <filter id="emblemShadow" x="-15%" y="-12%" width="130%" height="134%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#170A38" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed macOS/Chrome rounded squircle -->
+  <rect x="20" y="20" width="472" height="472" rx="116" fill="url(#bgGrad)"/>
+  <rect x="20" y="20" width="472" height="472" rx="116" fill="url(#topGlow)"/>
+  <rect x="23" y="23" width="466" height="466" rx="113" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6"/>
+
+  <!-- Sleek Geometric Wren Mark (Golden-arc construction, bold at 16px & refined at 1024px) -->
+  <g filter="url(#emblemShadow)">
+    <!-- Upturned geometric wren tail blade -->
+    <path d="
+      M 114 140
+      C 111 128, 125 120, 135 129
+      L 220 220
+      L 158 264
+      C 138 232, 122 178, 114 140
+      Z
+    " fill="url(#tailGrad)"/>
+
+    <!-- Crisp tapered amber-gold beak -->
+    <path d="
+      M 378 182
+      L 432 195
+      C 438 196.5, 438 204.5, 432 206.5
+      L 378 224
+      Z
+    " fill="#FBBF24"/>
+
+    <!-- Sculpted streamlined wren head, breast arc & lower tail sweep -->
+    <path d="
+      M 136 286
+      C 146 238, 190 218, 240 220
+      C 264 221, 282 206, 296 184
+      C 312 158, 342 148, 368 160
+      C 388 169, 398 192, 393 218
+      C 382 278, 336 356, 246 364
+      C 182 370, 128 328, 136 286
+      Z
+    " fill="url(#bodyGrad)"/>
+
+    <!-- Sweeping layered wing (echoing a subtle 'W' / page fold) with negative-space cut -->
+    <path d="
+      M 170 264
+      C 214 236, 282 242, 326 282
+      C 288 326, 214 332, 174 294
+      C 164 285, 162 270, 170 264
+      Z
+    " fill="#4C1D95" fill-opacity="0.18"/>
+    <path d="
+      M 166 258
+      C 210 230, 278 236, 322 276
+      C 284 318, 212 324, 170 288
+      C 160 279, 158 264, 166 258
+      Z
+    " fill="url(#wingGrad)"/>
+
+    <!-- Minimal precision eye -->
+    <circle cx="352" cy="194" r="10.5" fill="#2E1065"/>
+  </g>
+</svg>

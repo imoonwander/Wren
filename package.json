@@ -1,0 +1,13 @@
+{
+  "name": "wren-extension",
+  "version": "0.0.12",
+  "description": "Wren — Local-key (OpenAI & DeepSeek) browser extension for contextual word lookup, vocabulary auto-highlighting, and immersive bilingual web translation.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "icons": "python3 scripts/generate_icons.py",
+    "build": "python3 scripts/build_ext.py"
+  },
+  "license": "MIT"
+}
